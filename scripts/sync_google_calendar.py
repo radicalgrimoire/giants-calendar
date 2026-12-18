@@ -7,6 +7,7 @@ import sys
 from datetime import date, datetime
 from pathlib import Path
 
+from googleapiclient.errors import HttpError
 from icalendar import Calendar
 
 
@@ -120,9 +121,42 @@ def sync_events(
 
         existing = existing_events.pop(event_id, None)
         if existing is None:
-            service.events().insert(
-                calendarId=calendar_id, body=event
-            ).execute(num_retries=API_RETRIES)
+            try:
+                service.events().insert(
+                    calendarId=calendar_id, body=event
+                ).execute(num_retries=API_RETRIES)
+            except HttpError as error:
+                if error.resp.status == 409:
+                    source_uid = event["extendedProperties"]["private"]["sourceUid"]
+                    print(
+                        f"Google Calendar insert conflict: event_id={event_id}, "
+                        f"source_uid={source_uid}",
+                        file=sys.stderr,
+                    )
+                    try:
+                        conflict = service.events().get(
+                            calendarId=calendar_id, eventId=event_id
+                        ).execute(num_retries=API_RETRIES)
+                    except HttpError as lookup_error:
+                        print(
+                            "Google Calendar conflict lookup failed: "
+                            f"HTTP {lookup_error.resp.status}",
+                            file=sys.stderr,
+                        )
+                    else:
+                        private = conflict.get("extendedProperties", {}).get("private", {})
+                        conflict_uid = private.get("sourceUid")
+                        uid_matches = (
+                            conflict_uid == source_uid if conflict_uid is not None else "<missing>"
+                        )
+                        print(
+                            "Google Calendar conflict state: "
+                            f"status={conflict.get('status', '<missing>')}, "
+                            f"sync_marker={private.get(SYNC_MARKER, '<missing>')}, "
+                            f"source_uid_matches={uid_matches}",
+                            file=sys.stderr,
+                        )
+                raise
             created += 1
         elif not event_matches(existing, event):
             service.events().update(
