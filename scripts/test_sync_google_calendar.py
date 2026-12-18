@@ -20,8 +20,65 @@ class SyncConflictTests(unittest.TestCase):
         self.events.list.return_value.execute.return_value = {"items": []}
         self.event = {
             "id": "event123",
+            "status": "confirmed",
             "extendedProperties": {"private": {"sourceUid": "source-uid"}},
         }
+
+    def test_restores_matching_deleted_event_using_etag(self):
+        self.events.insert.return_value.execute.side_effect = http_error(409)
+        self.events.get.return_value.execute.return_value = {
+            "status": "cancelled",
+            "etag": '"version"',
+            "extendedProperties": {
+                "private": {"giantsCalendarSync": "true", "sourceUid": "source-uid"}
+            },
+        }
+        request = self.events.update.return_value
+        request.headers = {}
+        request.execute.return_value = {"status": "confirmed"}
+        with redirect_stderr(io.StringIO()):
+            result = sync_events(self.service, "calendar", [self.event])
+        self.assertEqual(result, (0, 1, 0))
+        self.events.update.assert_called_once_with(
+            calendarId="calendar", eventId="event123", body=self.event
+        )
+        self.assertEqual(request.headers["If-Match"], '"version"')
+        self.events.delete.assert_not_called()
+
+    def test_does_not_restore_unverified_or_cancelled_events(self):
+        for marker, uid, etag, desired_status in (
+            ("false", "source-uid", '"version"', "confirmed"),
+            ("true", "other-uid", '"version"', "confirmed"),
+            ("true", "source-uid", None, "confirmed"),
+            ("true", "source-uid", '"version"', "cancelled"),
+        ):
+            with self.subTest(marker=marker, uid=uid, etag=etag, status=desired_status):
+                self.events.update.reset_mock()
+                self.events.insert.return_value.execute.side_effect = http_error(409)
+                self.events.get.return_value.execute.return_value = {
+                    "status": "cancelled",
+                    "etag": etag,
+                    "extendedProperties": {
+                        "private": {"giantsCalendarSync": marker, "sourceUid": uid}
+                    },
+                }
+                self.event["status"] = desired_status
+                with redirect_stderr(io.StringIO()), self.assertRaises(HttpError):
+                    sync_events(self.service, "calendar", [self.event])
+                self.events.update.assert_not_called()
+
+    def test_restore_failure_is_not_reported_as_success(self):
+        self.events.insert.return_value.execute.side_effect = http_error(409)
+        self.events.get.return_value.execute.return_value = {
+            "status": "cancelled",
+            "etag": '"version"',
+            "extendedProperties": {
+                "private": {"giantsCalendarSync": "true", "sourceUid": "source-uid"}
+            },
+        }
+        self.events.update.return_value.execute.return_value = {"status": "cancelled"}
+        with redirect_stderr(io.StringIO()), self.assertRaisesRegex(RuntimeError, "not restored"):
+            sync_events(self.service, "calendar", [self.event])
 
     def test_conflict_logs_existing_event_state_and_reraises(self):
         error = http_error(409)

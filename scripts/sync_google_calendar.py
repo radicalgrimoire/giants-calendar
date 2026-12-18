@@ -156,6 +156,28 @@ def sync_events(
                             f"source_uid_matches={uid_matches}",
                             file=sys.stderr,
                         )
+                        if (
+                            conflict.get("status") == "cancelled"
+                            and event["status"] in {"confirmed", "tentative"}
+                            and private.get(SYNC_MARKER) == "true"
+                            and conflict_uid == source_uid
+                            and conflict.get("etag")
+                        ):
+                            request = service.events().update(
+                                calendarId=calendar_id,
+                                eventId=event_id,
+                                body=event,
+                            )
+                            request.headers["If-Match"] = conflict["etag"]
+                            restored = request.execute(num_retries=API_RETRIES)
+                            if restored.get("status") != event["status"]:
+                                raise RuntimeError(
+                                    f"Google Calendar event was not restored: {event_id}, "
+                                    f"status={restored.get('status', '<missing>')}"
+                                )
+                            print(f"Google Calendar event restored: {event_id}")
+                            updated += 1
+                            continue
                 raise
             created += 1
         elif not event_matches(existing, event):
