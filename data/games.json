@@ -2196,6 +2196,86 @@
       "uid": "023efpmfs5kgs7o8huimeok4e8@google.com"
     },
     {
+      "ical": "BEGIN:VEVENT\r\nSUMMARY:Hiroshima @ Yomiuri\r\nDTSTART;TZID=Asia/Tokyo:20270220T130000\r\nDTEND;TZID=Asia/Tokyo:20270220T160000\r\nDTSTAMP:20261218T042641Z\r\nUID:npb-00c5fb5c33796a8419dc7c9b@giants-calendar.local\r\nLOCATION:那　覇\r\nSTATUS:CONFIRMED\r\nTRANSP:TRANSPARENT\r\nX-GIANTS-CALENDAR-GAME-TYPE:preseason\r\nX-GIANTS-CALENDAR-SOURCE:npb\r\nEND:VEVENT\r\n",
+      "start": "2027-02-20T04:00:00+00:00",
+      "uid": "npb-00c5fb5c33796a8419dc7c9b@giants-calendar.local"
+    },
+    {
+      "ical": "BEGIN:VEVENT\r\nSUMMARY:Lotte @ Yomiuri\r\nDTSTART;TZID=Asia/Tokyo:20270221T130000\r\nDTEND;TZID=Asia/Tokyo:20270221T160000\r\nDTSTAMP:20261218T042641Z\r\nUID:npb-dbf2aedfebd0ec45b929ca06@giants-calendar.local\r\nLOCATION:那　覇\r\nSTATUS:CONFIRMED\r\nTRANSP:TRANSPARENT\r\nX-GIANTS-CALENDAR-GAME-TYPE:preseason\r\nX-GIANTS-CALENDAR-SOURCE:npb\r\nEND:VEVENT\r\n",
+      "start": "2027-02-21T04:00:00+00:00",
+      "uid": "npb-dbf2aedfebd0ec45b929ca06@giants-calendar.local"
+    },
+    {
+      "ical": "BEGIN:VEVENT\r\nSUMMARY:Yomiuri @ DeNA\r\nDTSTART;TZID=Asia/Tokyo:20270223T130000\r\nDTEND;TZID=Asia/Tokyo:20270223T160000\r\nDTSTAMP:20261218T042641Z\r\nUID:npb-5da95c2ef376c883ed56d05f@giants-calendar.local\r\nLOCATION:宜野湾\r\nSTATUS:CONFIRMED\r\nTRANSP:TRANSPARENT\r\nX-GIANTS-CALENDAR-GAME-TYPE:preseason\r\nX-GIANTS-CALENDAR-SOURCE:npb\r\nEND:VEVENT\r\n",
+      "start": "2027-02-23T04:00:00+00:00",
+      "uid": "npb-5da95c2ef376c883ed56d05f@giants-calendar.local"
+    },
+    {
+      "ical": "BEGIN:VEVENT\r\nSUMMARY:Yomiuri @ Orix\r\nDTSTART;TZID=Asia/Tokyo:20270305T180000\r\nDTEND;TZID=Asia/Tokyo:20270305T210000\r\nDTSTAMP:20261218T042641Z\r\nUID:npb-aa79567db1b5174f4835bdc8@giants-calendar.local\r\nLOCATION:京セラD大阪\r\nSTATUS:CONFIRMED\r\nTRANSP:TRANSPARENT\r\nX-GIANTS-CALENDAR-GAME-TYPE:preseason\r\nX-GIANTS-CALENDAR-SOURCE:npb\r\nEND:VEVENT\r\n",
+      "start": "2027-03-05T09:00:00+00:00",
+      "uid": "npb-aa79567db1b5174f4835bdc8@giants-calendar.local"
+    },
+    {
+      "ical": "BEGIN:VEVENT\r\nSUMMARY:Yomiuri @ Orix\r\nDTSTART;TZID=Asia/Tokyo:20270306T140000\r\nDTEND;TZID=Asia/Tokyo:20270306T170000\r\nDTSTAMP:20261218T042641Z\r\nUID:npb-a924439d6b5fb6b1e49c4edf@giants-calendar.local\r\nLOCATION:京セラD大阪\r\nSTATUS:CONFIRMED\r\nTRANSP:TRANSPARENT\r\nX-GIANTS-CALENDAR-GAME-TYPE:preseason\r\nX-GIANTS-CALENDAR-SOURCE:npb\r\nEND:VEVENT\r\n",
+      "start": "2027-03-06T05:00:00+00:00",
+      "uid": "npb-a924439d6b5fb6b1e49c4edf@giants-calendar.local"
+    },
+    {
+      "ical": "BEGIN:VEVENT\r\nSUMMARY:Yomiuri @ Hanshin\r\nDTSTART;TZID=Asia/Tokyo:20270307T140000\r\nDTEND;TZID=Asia/Tokyo:20270307T170000\r\nDTSTAMP:20261218T042641Z\r\nUID:npb-72c028471bc56585c4611d72@giants-calendar.local\r\nLOCATION:ほっと神戸\r\nSTATUS:CONFIRMED\r\nTRANSP:TRANSPARENT\r\nX-GIANTS-CALENDAR-GAME-TYPE:preseason\r\nX-GIANTS-CALENDAR-SOURCE:npb\r\nEND:VEVENT\r\n",
+      "start": "2027-03-07T05:00:00+00:00",
+      "uid": "npb-72c028471bc56585c4611d72@giants-calendar.local"
+    },
+    {
+      "ical": "BEGIN:VEVENT\r\nSUMMARY:Yomiuri @ SoftBank\r\nDTSTART;TZID=Asia/Tokyo:20270309T180000\r\nDTEND;TZID=Asia/Tokyo:20270309T210000\r\nDTSTAMP:20261218T042641Z\r\nUID:npb-80606e8256045ef5d24e03c0@giants-calendar.local\r\nLOCATION:みずほPayPay\r\nSTATUS:CONFIRMED\r\nTRANSP:TRANSPARENT\r\nX-GIANTS-CALENDAR-GAME-TYPE:preseason\r\nX-GIANTS-CALENDAR-SOURCE:npb\r\nEND:VEVENT\r\n",
+      "start": "2027-03-09T09:00:00+00:00",
+      "uid": "npb-80606e8256045ef5d24e03c0@giants-calendar.local"
+    },
+    {
+      "ical": "BEGIN:VEVENT\r\nSUMMARY:Yomiuri @ SoftBank\r\nDTSTART;TZID=Asia/Tokyo:20270310T180000\r\nDTEND;TZID=Asia/Tokyo:20270310T210000\r\nDTSTAMP:20261218T042641Z\r\nUID:npb-b4bd0595abf5feb6615b8f6f@giants-calendar.local\r\nLOCATION:みずほPayPay\r\nSTATUS:CONFIRMED\r\nTRANSP:TRANSPARENT\r\nX-GIANTS-CALENDAR-GAME-TYPE:preseason\r\nX-GIANTS-CALENDAR-SOURCE:npb\r\nEND:VEVENT\r\n",
+      "start": "2027-03-10T09:00:00+00:00",
+      "uid": "npb-b4bd0595abf5feb6615b8f6f@giants-calendar.local"
+    },
+    {
+      "ical": "BEGIN:VEVENT\r\nSUMMARY:Rakuten @ Yomiuri\r\nDTSTART;TZID=Asia/Tokyo:20270312T130000\r\nDTEND;TZID=Asia/Tokyo:20270312T160000\r\nDTSTAMP:20261218T042641Z\r\nUID:npb-62a420fd8d9c6cb6dd35bb13@giants-calendar.local\r\nLOCATION:伊　勢\r\nSTATUS:CONFIRMED\r\nTRANSP:TRANSPARENT\r\nX-GIANTS-CALENDAR-GAME-TYPE:preseason\r\nX-GIANTS-CALENDAR-SOURCE:npb\r\nEND:VEVENT\r\n",
+      "start": "2027-03-12T04:00:00+00:00",
+      "uid": "npb-62a420fd8d9c6cb6dd35bb13@giants-calendar.local"
+    },
+    {
+      "ical": "BEGIN:VEVENT\r\nSUMMARY:Rakuten @ Yomiuri\r\nDTSTART;TZID=Asia/Tokyo:20270313T180000\r\nDTEND;TZID=Asia/Tokyo:20270313T210000\r\nDTSTAMP:20261218T042641Z\r\nUID:npb-e7a198b159a2ca559088feca@giants-calendar.local\r\nLOCATION:東京ドーム\r\nSTATUS:CONFIRMED\r\nTRANSP:TRANSPARENT\r\nX-GIANTS-CALENDAR-GAME-TYPE:preseason\r\nX-GIANTS-CALENDAR-SOURCE:npb\r\nEND:VEVENT\r\n",
+      "start": "2027-03-13T09:00:00+00:00",
+      "uid": "npb-e7a198b159a2ca559088feca@giants-calendar.local"
+    },
+    {
+      "ical": "BEGIN:VEVENT\r\nSUMMARY:Rakuten @ Yomiuri\r\nDTSTART;TZID=Asia/Tokyo:20270314T140000\r\nDTEND;TZID=Asia/Tokyo:20270314T170000\r\nDTSTAMP:20261218T042641Z\r\nUID:npb-bd0e88e7ab56900c467fb297@giants-calendar.local\r\nLOCATION:東京ドーム\r\nSTATUS:CONFIRMED\r\nTRANSP:TRANSPARENT\r\nX-GIANTS-CALENDAR-GAME-TYPE:preseason\r\nX-GIANTS-CALENDAR-SOURCE:npb\r\nEND:VEVENT\r\n",
+      "start": "2027-03-14T05:00:00+00:00",
+      "uid": "npb-bd0e88e7ab56900c467fb297@giants-calendar.local"
+    },
+    {
+      "ical": "BEGIN:VEVENT\r\nSUMMARY:Yomiuri @ Seibu\r\nDTSTART;TZID=Asia/Tokyo:20270316T180000\r\nDTEND;TZID=Asia/Tokyo:20270316T210000\r\nDTSTAMP:20261218T042641Z\r\nUID:npb-aa0e6292f6c4adfa45c35eb4@giants-calendar.local\r\nLOCATION:ベルーナドーム\r\nSTATUS:CONFIRMED\r\nTRANSP:TRANSPARENT\r\nX-GIANTS-CALENDAR-GAME-TYPE:preseason\r\nX-GIANTS-CALENDAR-SOURCE:npb\r\nEND:VEVENT\r\n",
+      "start": "2027-03-16T09:00:00+00:00",
+      "uid": "npb-aa0e6292f6c4adfa45c35eb4@giants-calendar.local"
+    },
+    {
+      "ical": "BEGIN:VEVENT\r\nSUMMARY:Seibu @ Yomiuri\r\nDTSTART;TZID=Asia/Tokyo:20270317T180000\r\nDTEND;TZID=Asia/Tokyo:20270317T210000\r\nDTSTAMP:20261218T042641Z\r\nUID:npb-fd580cb4cd588457a7885405@giants-calendar.local\r\nLOCATION:東京ドーム\r\nSTATUS:CONFIRMED\r\nTRANSP:TRANSPARENT\r\nX-GIANTS-CALENDAR-GAME-TYPE:preseason\r\nX-GIANTS-CALENDAR-SOURCE:npb\r\nEND:VEVENT\r\n",
+      "start": "2027-03-17T09:00:00+00:00",
+      "uid": "npb-fd580cb4cd588457a7885405@giants-calendar.local"
+    },
+    {
+      "ical": "BEGIN:VEVENT\r\nSUMMARY:Lotte @ Yomiuri\r\nDTSTART;TZID=Asia/Tokyo:20270319T180000\r\nDTEND;TZID=Asia/Tokyo:20270319T210000\r\nDTSTAMP:20261218T042641Z\r\nUID:npb-37eeebbc00e228a582647bbc@giants-calendar.local\r\nLOCATION:東京ドーム\r\nSTATUS:CONFIRMED\r\nTRANSP:TRANSPARENT\r\nX-GIANTS-CALENDAR-GAME-TYPE:preseason\r\nX-GIANTS-CALENDAR-SOURCE:npb\r\nEND:VEVENT\r\n",
+      "start": "2027-03-19T09:00:00+00:00",
+      "uid": "npb-37eeebbc00e228a582647bbc@giants-calendar.local"
+    },
+    {
+      "ical": "BEGIN:VEVENT\r\nSUMMARY:Lotte @ Yomiuri\r\nDTSTART;TZID=Asia/Tokyo:20270320T180000\r\nDTEND;TZID=Asia/Tokyo:20270320T210000\r\nDTSTAMP:20261218T042641Z\r\nUID:npb-7bbe8e72fdd4e7a1f53b1ab2@giants-calendar.local\r\nLOCATION:東京ドーム\r\nSTATUS:CONFIRMED\r\nTRANSP:TRANSPARENT\r\nX-GIANTS-CALENDAR-GAME-TYPE:preseason\r\nX-GIANTS-CALENDAR-SOURCE:npb\r\nEND:VEVENT\r\n",
+      "start": "2027-03-20T09:00:00+00:00",
+      "uid": "npb-7bbe8e72fdd4e7a1f53b1ab2@giants-calendar.local"
+    },
+    {
+      "ical": "BEGIN:VEVENT\r\nSUMMARY:Lotte @ Yomiuri\r\nDTSTART;TZID=Asia/Tokyo:20270321T140000\r\nDTEND;TZID=Asia/Tokyo:20270321T170000\r\nDTSTAMP:20261218T042641Z\r\nUID:npb-77bfce904d236c9ab05523be@giants-calendar.local\r\nLOCATION:東京ドーム\r\nSTATUS:CONFIRMED\r\nTRANSP:TRANSPARENT\r\nX-GIANTS-CALENDAR-GAME-TYPE:preseason\r\nX-GIANTS-CALENDAR-SOURCE:npb\r\nEND:VEVENT\r\n",
+      "start": "2027-03-21T05:00:00+00:00",
+      "uid": "npb-77bfce904d236c9ab05523be@giants-calendar.local"
+    },
+    {
       "ical": "BEGIN:VEVENT\r\nSUMMARY:Chunichi @ Yomiuri\r\nDTSTART;VALUE=DATE:20270326\r\nDTEND;VALUE=DATE:20270327\r\nDTSTAMP:20261104T044414Z\r\nUID:npb-dced3d0da226e09707b3fc7f@giants-calendar.local\r\nSTATUS:CONFIRMED\r\nTRANSP:TRANSPARENT\r\nX-GIANTS-CALENDAR-SOURCE:npb\r\nEND:VEVENT\r\n",
       "start": "2027-03-26T00:00:00+00:00",
       "uid": "npb-dced3d0da226e09707b3fc7f@giants-calendar.local"
