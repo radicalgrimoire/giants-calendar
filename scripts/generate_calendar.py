@@ -20,6 +20,7 @@ GAMES_PATH = ROOT / "data" / "games.json"
 SNAPSHOT_DIRECTORY = ROOT / "data" / "snapshots"
 CANCELLATION_DIRECTORY = ROOT / "data" / "cancellations"
 LOCAL_STADIUM_PATH = ROOT / "data" / "local-stadium.env"
+SEASON_OPENERS_PATH = ROOT / "data" / "season-openers.json"
 JST = ZoneInfo("Asia/Tokyo")
 MATCHUP_PATTERN = re.compile(r"^\s*(.+?)\s+@\s+(.+?)\s*$")
 LOCAL_STADIUM_PATTERN = re.compile(r"(\d{4}-\d{2}-\d{2})\s*=\s*(.+)")
@@ -271,7 +272,25 @@ def filter_games(
     return {uid: event for uid, event in events.items() if matchup_key(event) not in cancelled}
 
 
-def regular_season_end(events: list[Event]) -> datetime | None:
+def season_opener(year: int) -> date:
+    openers = json.loads(SEASON_OPENERS_PATH.read_text(encoding="utf-8"))
+    if not isinstance(openers, dict) or str(year) not in openers:
+        raise ValueError(f"{year}年の開幕日が {SEASON_OPENERS_PATH} に登録されていません")
+    value = openers[str(year)]
+    try:
+        opener = date.fromisoformat(value)
+    except (TypeError, ValueError) as error:
+        raise ValueError(f"{year}年の開幕日が不正です: {value!r}") from error
+    if opener.year != year or opener.isoformat() != value:
+        raise ValueError(f"{year}年の開幕日が不正です: {value!r}")
+    return opener
+
+
+def is_preseason_game(event: Event, opener: date) -> bool:
+    return event_start(event).astimezone(JST).date() < opener
+
+
+def regular_season_end(events: list[Event], opener: date) -> datetime | None:
     expected = {
         name: (
             INTERLEAGUE_GAMES_PER_MATCHUP
@@ -284,6 +303,8 @@ def regular_season_end(events: list[Event]) -> datetime | None:
     completed = dict.fromkeys(expected, 0)
     seen: set[tuple[datetime, str, str]] = set()
     for event in sorted(events, key=event_start):
+        if is_preseason_game(event, opener):
+            continue
         match = MATCHUP_PATTERN.match(str(event.get("SUMMARY", "")))
         if not match:
             continue
@@ -318,7 +339,8 @@ def regular_season_end(events: list[Event]) -> datetime | None:
 
 
 def update_summary(
-    event, counters: dict[tuple[int, tuple[str, str]], int], *, is_cs: bool = False
+    event, counters: dict[tuple[int, tuple[str, str]], int], *,
+    is_cs: bool = False, is_preseason: bool = False,
 ) -> None:
     home_starter = event.pop("X-GIANTS-CALENDAR-HOME-STARTER", None)
     away_starter = event.pop("X-GIANTS-CALENDAR-AWAY-STARTER", None)
@@ -333,15 +355,18 @@ def update_summary(
     start = event_start(event)
     home_name = TEAM_NAMES.get(home, home)
     away_name = TEAM_NAMES.get(away, away)
-    matchup = tuple(sorted((away_name, home_name)))
-    counter_key = (start.astimezone(JST).year, matchup)
-    counters[counter_key] = counters.get(counter_key, 0) + 1
-    game_number = counters[counter_key]
-    if is_cs:
-        title = f"【CS】{home_name} vs {away_name} 第{game_number}戦"
+    if is_preseason:
+        title = f"{home_name} vs {away_name} 【オープン戦】"
     else:
-        subtitle = " 【交流戦】" if {home_name, away_name} & PACIFIC_LEAGUE_TEAMS else ""
-        title = f"{home_name} vs {away_name}{subtitle} {game_number}回戦"
+        matchup = tuple(sorted((away_name, home_name)))
+        counter_key = (start.astimezone(JST).year, matchup)
+        counters[counter_key] = counters.get(counter_key, 0) + 1
+        game_number = counters[counter_key]
+        if is_cs:
+            title = f"【CS】{home_name} vs {away_name} 第{game_number}戦"
+        else:
+            subtitle = " 【交流戦】" if {home_name, away_name} & PACIFIC_LEAGUE_TEAMS else ""
+            title = f"{home_name} vs {away_name}{subtitle} {game_number}回戦"
 
     away_score = extract_score(raw_away)
     home_score = extract_score(raw_home)
@@ -414,7 +439,8 @@ def build_calendar(
         (event for event in events if event_start(event).astimezone(JST).year == year),
         key=event_start,
     )
-    season_end = regular_season_end(events)
+    opener = season_opener(year) if any(matchup_key(event) is not None for event in events) else None
+    season_end = regular_season_end(events, opener) if opener is not None else None
     counters: dict[tuple[int, tuple[str, str]], int] = {}
     cs_counters: dict[tuple[int, tuple[str, str]], int] = {}
     for event in events:
@@ -422,7 +448,8 @@ def build_calendar(
         output_event = copy.deepcopy(event)
         update_location(output_event, local_stadiums)
         update_summary(
-            output_event, cs_counters if is_cs else counters, is_cs=is_cs
+            output_event, cs_counters if is_cs else counters, is_cs=is_cs,
+            is_preseason=opener is not None and is_preseason_game(event, opener),
         )
         calendar.add_component(output_event)
 

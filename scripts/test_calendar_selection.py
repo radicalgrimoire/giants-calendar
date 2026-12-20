@@ -123,6 +123,70 @@ class CalendarSelectionTests(unittest.TestCase):
         self.assertEqual(merged[str(npb["UID"])].decoded("DTSTART").hour, 17)
         self.assertEqual(str(merged[str(npb["UID"])]["SUMMARY"]), "Chunichi (2) @ Yomiuri (4)")
 
+    def test_preseason_marker_does_not_override_opening_day(self):
+        game = google_event(summary="Chunichi (3) @ Yomiuri (5)")
+        game.add("X-GIANTS-CALENDAR-GAME-TYPE", "preseason")
+        output = generate_calendar.build_calendar([game], 2027, {}).walk("VEVENT")[0]
+        self.assertEqual(str(output["SUMMARY"]), "読売ジャイアンツ vs 中日ドラゴンズ 1回戦 （5 - 3）")
+
+    def test_preseason_does_not_count_as_interleague_or_regular_season(self):
+        games = []
+        for game_date, opponent in (
+            ("2027-02-21", "Lotte"),
+            ("2027-03-07", "Hanshin"),
+            ("2027-04-02", "Hanshin"),
+            ("2027-06-01", "Lotte"),
+        ):
+            game = build_event({"date": game_date, "home": "Yomiuri", "away": opponent})
+            games.append(game)
+        titles = [str(event["SUMMARY"]) for event in generate_calendar.build_calendar(games, 2027, {}).walk("VEVENT")]
+        self.assertEqual(titles, [
+            "読売ジャイアンツ vs 千葉ロッテマリーンズ 【オープン戦】",
+            "読売ジャイアンツ vs 阪神タイガース 【オープン戦】",
+            "読売ジャイアンツ vs 阪神タイガース 1回戦",
+            "読売ジャイアンツ vs 千葉ロッテマリーンズ 【交流戦】 1回戦",
+        ])
+
+    def test_scored_preseason_does_not_affect_season_end_or_cs(self):
+        preseason = build_event({
+            "date": "2027-03-07", "home": "Yomiuri", "away": "Hanshin",
+            "home_score": 1, "away_score": 0,
+        })
+        games = [preseason]
+        day = date(2027, 3, 26)
+        for opponent in ("Hanshin", "Hiroshima", "Chunichi", "DeNA", "Yakult",
+                         "SoftBank", "Nippon-Ham", "Lotte", "Rakuten", "Orix", "Seibu"):
+            count = 3 if generate_calendar.TEAM_NAMES[opponent] in generate_calendar.PACIFIC_LEAGUE_TEAMS else 25
+            for _ in range(count):
+                games.append(build_event({
+                    "date": day.isoformat(), "home": "Yomiuri", "away": opponent,
+                    "home_score": 1, "away_score": 0,
+                }))
+                day += timedelta(days=1)
+        season_end = generate_calendar.event_start(games[-1])
+        self.assertEqual(generate_calendar.regular_season_end(games, date(2027, 3, 26)), season_end)
+        games.append(build_event({"date": day.isoformat(), "home": "Yomiuri", "away": "Hanshin"}))
+        titles = [str(event["SUMMARY"]) for event in generate_calendar.build_calendar(games, 2027, {}).walk("VEVENT")]
+        self.assertIn("【オープン戦】", titles[0])
+        self.assertIn("阪神タイガース 1回戦", titles[1])
+        self.assertEqual(titles[-1], "【CS】読売ジャイアンツ vs 阪神タイガース 第1戦")
+
+    def test_opening_day_is_regular_season_in_japan_time(self):
+        game = build_event({"date": "2027-03-26", "home": "Yomiuri", "away": "Chunichi", "start_at": "00:30"})
+        output = generate_calendar.build_calendar([game], 2027, {}).walk("VEVENT")[0]
+        self.assertEqual(str(output["SUMMARY"]), "読売ジャイアンツ vs 中日ドラゴンズ 1回戦")
+
+    def test_missing_or_invalid_opening_day_fails_for_games(self):
+        game = google_event()
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "openers.json"
+            with patch.object(generate_calendar, "SEASON_OPENERS_PATH", path):
+                for value in ({}, {"2027": "2028-03-26"}, {"2027": "invalid"}):
+                    with self.subTest(value=value):
+                        path.write_text(json.dumps(value), encoding="utf-8")
+                        with self.assertRaisesRegex(ValueError, "開幕日"):
+                            generate_calendar.build_calendar([game], 2027, {})
+
     def test_snapshot_to_games_and_calendar(self):
         npb = npb_event()
         google = google_event()
