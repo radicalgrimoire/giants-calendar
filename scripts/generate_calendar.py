@@ -60,6 +60,7 @@ HOME_STADIUMS_BY_TEAM = {
 }
 HOME_STADIUM_ALIASES = {
     "京セラドーム大阪": {"京セラD大阪", "京セラＤ大阪"},
+    "みずほPayPayドーム福岡": {"みずほPayPay"},
 }
 PACIFIC_LEAGUE_TEAMS = {
     "福岡ソフトバンクホークス",

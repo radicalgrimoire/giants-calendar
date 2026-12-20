@@ -108,6 +108,20 @@ class CalendarSelectionTests(unittest.TestCase):
         output = generate_calendar.build_calendar([other_home], 2027, {}).walk("VEVENT")[0]
         self.assertEqual(str(output["LOCATION"]), "京セラD大阪")
 
+    def test_official_mizuho_alias_expands_only_for_softbank_home_games(self):
+        for home in ("SoftBank", "福岡ソフトバンクホークス"):
+            with self.subTest(home=home):
+                game = google_event(summary=f"Yomiuri @ {home}")
+                game.add("LOCATION", "みずほPayPay")
+                game.add("X-GIANTS-CALENDAR-SOURCE", "npb")
+                output = generate_calendar.build_calendar([game], 2027, {}).walk("VEVENT")[0]
+                self.assertEqual(str(output["LOCATION"]), generate_calendar.HOME_STADIUMS["SoftBank"])
+        other_home = google_event(summary="Yomiuri @ Hanshin")
+        other_home.add("LOCATION", "みずほPayPay")
+        other_home.add("X-GIANTS-CALENDAR-SOURCE", "npb")
+        output = generate_calendar.build_calendar([other_home], 2027, {}).walk("VEVENT")[0]
+        self.assertEqual(str(output["LOCATION"]), "みずほPayPay")
+
     def test_scored_game_wins_over_timed_even_if_all_day(self):
         scored = google_event("result", None, "Chunichi (3) @ Yomiuri (5)")
         timed = npb_event(start_at="18:00")
