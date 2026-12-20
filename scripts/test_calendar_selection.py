@@ -93,6 +93,21 @@ class CalendarSelectionTests(unittest.TestCase):
                 )
                 self.assertEqual(str(output_override.walk("VEVENT")[0]["LOCATION"]), "local override")
 
+    def test_official_kyocera_alias_expands_only_for_orix_home_games(self):
+        for home in ("Orix", "オリックス・バファローズ"):
+            for venue in ("京セラD大阪", "京セラＤ大阪"):
+                with self.subTest(home=home, venue=venue):
+                    game = google_event(summary=f"Yomiuri @ {home}")
+                    game.add("LOCATION", venue)
+                    game.add("X-GIANTS-CALENDAR-SOURCE", "npb")
+                    output = generate_calendar.build_calendar([game], 2027, {}).walk("VEVENT")[0]
+                    self.assertEqual(str(output["LOCATION"]), generate_calendar.HOME_STADIUMS["Orix"])
+        other_home = google_event(summary="Yomiuri @ Hanshin")
+        other_home.add("LOCATION", "京セラD大阪")
+        other_home.add("X-GIANTS-CALENDAR-SOURCE", "npb")
+        output = generate_calendar.build_calendar([other_home], 2027, {}).walk("VEVENT")[0]
+        self.assertEqual(str(output["LOCATION"]), "京セラD大阪")
+
     def test_scored_game_wins_over_timed_even_if_all_day(self):
         scored = google_event("result", None, "Chunichi (3) @ Yomiuri (5)")
         timed = npb_event(start_at="18:00")

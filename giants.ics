@@ -3174,7 +3174,7 @@ UID:npb-c667d6beb5fadea176b9b12b@giants-calendar.local
 DESCRIPTION:試合結果：Bs7 - G3 敗北\nオリックス・バファロ
  ーズ\n読売ジャイアンツ
 LOCATION:京セラドーム大阪\, 日本、〒550-0023 大阪府大阪
- 市西区千代崎３丁目中２−中２−１
+ 市西区千代崎３丁目中２−１
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 X-GIANTS-CALENDAR-SOURCE:npb
@@ -3189,7 +3189,7 @@ UID:npb-a954d0d0421c0395a5fc37bb@giants-calendar.local
 DESCRIPTION:試合結果：Bs2 - G1 敗北\nオリックス・バファロ
  ーズ\n読売ジャイアンツ
 LOCATION:京セラドーム大阪\, 日本、〒550-0023 大阪府大阪
- 市西区千代崎３丁目中２−中２−１
+ 市西区千代崎３丁目中２−１
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 X-GIANTS-CALENDAR-SOURCE:npb
@@ -3204,7 +3204,7 @@ UID:npb-143ccdeb0c4b8dfbe25bbf3d@giants-calendar.local
 DESCRIPTION:試合結果：Bs8 - G3 敗北\nオリックス・バファロ
  ーズ\n読売ジャイアンツ
 LOCATION:京セラドーム大阪\, 日本、〒550-0023 大阪府大阪
- 市西区千代崎３丁目中２−中２−１
+ 市西区千代崎３丁目中２−１
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 X-GIANTS-CALENDAR-SOURCE:npb
@@ -6661,7 +6661,7 @@ DESCRIPTION:試合結果：G4 - DB3 勝利\n読売ジャイアンツ\n横
  浜DeNAベイスターズ
 LAST-MODIFIED:20260901T121545Z
 LOCATION:京セラドーム大阪\, 日本、〒550-0023 大阪府大阪
- 市西区千代崎３丁目中２−中２−１
+ 市西区千代崎３丁目中２−１
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 X-GOOGLE-CALENDAR-CONTENT-DISPLAY:CHIP
@@ -6682,7 +6682,7 @@ DESCRIPTION:試合結果：G1 - DB2 敗北\n読売ジャイアンツ\n横
  浜DeNAベイスターズ
 LAST-MODIFIED:20260902T124112Z
 LOCATION:京セラドーム大阪\, 日本、〒550-0023 大阪府大阪
- 市西区千代崎３丁目中２−中２−１
+ 市西区千代崎３丁目中２−１
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 X-GOOGLE-CALENDAR-CONTENT-DISPLAY:CHIP
@@ -7351,7 +7351,8 @@ DTSTART;TZID=Asia/Tokyo:20270305T180000
 DTEND;TZID=Asia/Tokyo:20270305T210000
 DTSTAMP:20261218T042641Z
 UID:npb-aa79567db1b5174f4835bdc8@giants-calendar.local
-LOCATION:京セラD大阪
+LOCATION:京セラドーム大阪\, 日本、〒550-0023 大阪府大阪
+ 市西区千代崎３丁目中２−１
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 X-GIANTS-CALENDAR-GAME-TYPE:preseason
@@ -7364,7 +7365,8 @@ DTSTART;TZID=Asia/Tokyo:20270306T140000
 DTEND;TZID=Asia/Tokyo:20270306T170000
 DTSTAMP:20261218T042641Z
 UID:npb-a924439d6b5fb6b1e49c4edf@giants-calendar.local
-LOCATION:京セラD大阪
+LOCATION:京セラドーム大阪\, 日本、〒550-0023 大阪府大阪
+ 市西区千代崎３丁目中２−１
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 X-GIANTS-CALENDAR-GAME-TYPE:preseason
@@ -7417,8 +7419,8 @@ DTSTART;TZID=Asia/Tokyo:20270312T130000
 DTEND;TZID=Asia/Tokyo:20270312T160000
 DTSTAMP:20261218T042641Z
 UID:npb-62a420fd8d9c6cb6dd35bb13@giants-calendar.local
-LOCATION:ダイムスタジアム伊勢\, 日本、〒516-0014 三重県
- 伊勢市楠部町１５９−１
+LOCATION:ダイムスタジアム伊勢(伊勢市営倉田山公園野球
+ 場)\, 日本、〒516-0014 三重県伊勢市楠部町159–1
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 X-GIANTS-CALENDAR-GAME-TYPE:preseason
@@ -8270,7 +8272,7 @@ DTEND;VALUE=DATE:20270612
 DTSTAMP:20261104T044414Z
 UID:npb-84aceaf56d9447776d08cbf1@giants-calendar.local
 LOCATION:京セラドーム大阪\, 日本、〒550-0023 大阪府大阪
- 市西区千代崎３丁目中２−中２−１
+ 市西区千代崎３丁目中２−１
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 X-GIANTS-CALENDAR-SOURCE:npb
@@ -8283,7 +8285,7 @@ DTEND;VALUE=DATE:20270613
 DTSTAMP:20261104T044414Z
 UID:npb-df9312a3dbe5102c4ab83d4a@giants-calendar.local
 LOCATION:京セラドーム大阪\, 日本、〒550-0023 大阪府大阪
- 市西区千代崎３丁目中２−中２−１
+ 市西区千代崎３丁目中２−１
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 X-GIANTS-CALENDAR-SOURCE:npb
@@ -8296,7 +8298,7 @@ DTEND;VALUE=DATE:20270614
 DTSTAMP:20261104T044414Z
 UID:npb-2b51112cb40dd02e76d78b9f@giants-calendar.local
 LOCATION:京セラドーム大阪\, 日本、〒550-0023 大阪府大阪
- 市西区千代崎３丁目中２−中２−１
+ 市西区千代崎３丁目中２−１
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 X-GIANTS-CALENDAR-SOURCE:npb
@@ -9022,7 +9024,7 @@ DTEND;VALUE=DATE:20270901
 DTSTAMP:20261104T044414Z
 UID:npb-cbe2d8021c70624c0793bfc8@giants-calendar.local
 LOCATION:京セラドーム大阪\, 日本、〒550-0023 大阪府大阪
- 市西区千代崎３丁目中２−中２−１
+ 市西区千代崎３丁目中２−１
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 X-GIANTS-CALENDAR-SOURCE:npb
@@ -9034,7 +9036,7 @@ DTEND;VALUE=DATE:20270902
 DTSTAMP:20261104T044414Z
 UID:npb-8f84821ffe95cd35b4a2de24@giants-calendar.local
 LOCATION:京セラドーム大阪\, 日本、〒550-0023 大阪府大阪
- 市西区千代崎３丁目中２−中２−１
+ 市西区千代崎３丁目中２−１
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 X-GIANTS-CALENDAR-SOURCE:npb

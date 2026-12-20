@@ -37,7 +37,7 @@ HOME_STADIUMS = {
     "Nippon-Ham": "エスコンフィールドHOKKAIDO, 日本、〒061-1116 北海道北広島市Ｆビレッジ１番地",
     "Lotte": "ZOZOマリンスタジアム, 日本、〒261-0022 千葉県千葉市美浜区美浜１",
     "Rakuten": "楽天モバイル 最強パーク宮城, 日本、〒983-0045 宮城県仙台市宮城野区宮城野２丁目１１−６",
-    "Orix": "京セラドーム大阪, 日本、〒550-0023 大阪府大阪市西区千代崎３丁目中２−中２−１",
+    "Orix": "京セラドーム大阪, 日本、〒550-0023 大阪府大阪市西区千代崎３丁目中２−１",
     "Seibu": "ベルーナドーム, 日本、〒359-1153 埼玉県所沢市上山口２１３５",
 }
 
@@ -57,6 +57,9 @@ TEAM_NAMES = {
 }
 HOME_STADIUMS_BY_TEAM = {
     TEAM_NAMES[team]: stadium for team, stadium in HOME_STADIUMS.items()
+}
+HOME_STADIUM_ALIASES = {
+    "京セラドーム大阪": {"京セラD大阪", "京セラＤ大阪"},
 }
 PACIFIC_LEAGUE_TEAMS = {
     "福岡ソフトバンクホークス",
@@ -417,8 +420,10 @@ def update_location(event, local_stadiums: dict[date, str]) -> None:
         )
         and event.get("LOCATION")
     ):
-        if home_stadium and str(event["LOCATION"]) == home_stadium.partition(",")[0]:
-            event["LOCATION"] = home_stadium
+        if home_stadium:
+            stadium_name = home_stadium.partition(",")[0]
+            if str(event["LOCATION"]) in {stadium_name, *HOME_STADIUM_ALIASES.get(stadium_name, set())}:
+                event["LOCATION"] = home_stadium
         return
     if home_stadium:
         event["LOCATION"] = home_stadium
