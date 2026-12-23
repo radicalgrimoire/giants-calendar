@@ -413,6 +413,13 @@ def update_summary(
                 f"{away_name}" + (f"　（先発：{away_starter}）" if away_starter else ""),
             ])
             description = f"{description}\n\n{result}".strip()
+    if new_format and (home_starter or away_starter):
+        starters = [(home_name, home_starter), (away_name, away_starter)]
+        starters.sort(key=lambda item: item[0] != giants)
+        starter_lines = ["【先発投手】"]
+        starter_lines.extend(f"{team}：{starter}" for team, starter in starters if starter)
+        heading, _, remainder = description.partition("\n\n")
+        description = "\n\n".join(filter(None, (heading, "\n".join(starter_lines), remainder)))
     if description:
         event["DESCRIPTION"] = description
     event["SUMMARY"] = title

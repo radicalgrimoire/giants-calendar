@@ -56,7 +56,12 @@ class GiantsOfficialTests(unittest.TestCase):
         self.assertEqual(str(output["UID"]), uid)
         self.assertEqual(str(output["LOCATION"]), generate_calendar.HOME_STADIUMS["Yomiuri"])
         self.assertEqual(str(output["SUMMARY"]), "vs 中日ドラゴンズ 1回戦")
-        self.assertEqual(str(output["DESCRIPTION"]), "【ホーム主催試合】\n試合結果：G4 - D3 勝利\n\n【当日のイベント】\n・イベント")
+        self.assertEqual(
+            str(output["DESCRIPTION"]),
+            "【ホーム主催試合】\n試合結果：G4 - D3 勝利\n\n"
+            "【先発投手】\n読売ジャイアンツ：井上 温大\n中日ドラゴンズ：島田 舜也\n\n"
+            "【当日のイベント】\n・イベント",
+        )
         self.assertNotIn("（HOME）", str(output["DESCRIPTION"]))
         self.assertNotIn("（VISIT）", str(output["DESCRIPTION"]))
         self.assertNotIn("X-GIANTS-CALENDAR-HOME-STARTER", output)
@@ -99,13 +104,28 @@ class GiantsOfficialTests(unittest.TestCase):
                 games, _ = giants_official.merge_games({uid: game}, [day], generate_calendar.matchup_key)
                 output = generate_calendar.build_calendar(list(games.values()), 2027, {}).walk("VEVENT")[0]
                 description = str(output["DESCRIPTION"])
-                self.assertEqual(description, "【ビジター試合】\n試合結果：G2 - DB5 敗北")
+                expected = "【ビジター試合】\n試合結果：G2 - DB5 敗北"
+                if starter:
+                    expected += "\n\n【先発投手】\n読売ジャイアンツ：井上 温大"
+                self.assertEqual(description, expected)
                 self.assertNotIn("（HOME）", description)
                 self.assertNotIn("（VISIT）", description)
         detail["away_starter"] = 123
         path.write_text(json.dumps(detail), encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "先発投手が不正"):
             giants_official.detail_data("20270326_8003_1", "2027-03-26")
+
+    def test_starters_can_be_shown_without_a_result(self):
+        game = build_event({"date": "2027-03-26", "home": "DeNA", "away": "Yomiuri"})
+        game.add("X-GIANTS-CALENDAR-HOME-STARTER", "相手投手")
+        game.add("X-GIANTS-CALENDAR-AWAY-STARTER", "巨人投手")
+        game.add("DESCRIPTION", "既存の詳細")
+        output = generate_calendar.build_calendar([game], 2027, {}).walk("VEVENT")[0]
+        self.assertEqual(
+            str(output["DESCRIPTION"]),
+            "【ビジター試合】\n\n【先発投手】\n読売ジャイアンツ：巨人投手\n"
+            "横浜DeNAベイスターズ：相手投手\n\n既存の詳細",
+        )
 
     def test_camp_and_rest_are_stable_all_day_events(self):
         days = [
