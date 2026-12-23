@@ -18,7 +18,21 @@ GIANTS = "読売ジャイアンツ"
 KANTO = ("東京都", "神奈川県", "千葉県", "埼玉県", "茨城県", "栃木県", "群馬県")
 PREFECTURE = re.compile(r"東京都|北海道|京都府|大阪府|[^\s、,]{2,3}県")
 MATCHUP = re.compile(r"^(?:【CS】)?(.+?) vs (.+?)(?:\s|$)")
+SHORT_MATCHUP = re.compile(r"^(?:【CS】|【オープン戦】|【交流戦】)?vs (.+?)(?:\s+(?:\d+回戦|第\d+戦)|$)")
 WEEKDAYS = "月火水木金土日"
+
+
+def parse_matchup(event) -> tuple[str, bool | None] | None:
+    summary = str(event.get("SUMMARY", ""))
+    match = SHORT_MATCHUP.fullmatch(summary)
+    if match:
+        heading = str(event.get("DESCRIPTION", "")).split("\n", 1)[0]
+        away = {"【ホーム主催試合】": False, "【ビジター試合】": True}.get(heading)
+        return match.group(1), away
+    match = MATCHUP.match(summary)
+    if not match or (match.group(1) == GIANTS) == (match.group(2) == GIANTS):
+        return None
+    return (match.group(2), False) if match.group(1) == GIANTS else (match.group(1), True)
 
 
 def select_games(calendar: Calendar) -> list[tuple[date, str]]:
@@ -39,11 +53,15 @@ def select_games(calendar: Calendar) -> list[tuple[date, str]]:
             continue
 
         summary = str(event.get("SUMMARY", ""))
-        match = MATCHUP.match(summary)
-        if not match:
+        matchup = parse_matchup(event)
+        if matchup is None:
             print(f"警告: 対戦カードを判定できません: {game_date} {summary}", file=sys.stderr)
             continue
-        if match.group(2) != GIANTS or match.group(1) == GIANTS:
+        opponent, away = matchup
+        if away is None:
+            print(f"警告: ホーム・ビジターを判定できません: {game_date} {summary}", file=sys.stderr)
+            continue
+        if not away:
             continue
 
         location = str(event.get("LOCATION", ""))
@@ -52,7 +70,7 @@ def select_games(calendar: Calendar) -> list[tuple[date, str]]:
             continue
         if "東京ドーム" in location or not any(prefecture in location for prefecture in KANTO):
             continue
-        games.append((game_date, match.group(1)))
+        games.append((game_date, opponent))
     return sorted(games)
 
 

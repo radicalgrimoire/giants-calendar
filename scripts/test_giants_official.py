@@ -55,9 +55,8 @@ class GiantsOfficialTests(unittest.TestCase):
         output = Calendar.from_ical(calendar.to_ical()).walk("VEVENT")[0]
         self.assertEqual(str(output["UID"]), uid)
         self.assertEqual(str(output["LOCATION"]), generate_calendar.HOME_STADIUMS["Yomiuri"])
-        self.assertIn("（4 - 3）", str(output["SUMMARY"]))
-        self.assertIn("試合結果：G4 - D3 勝利", str(output["DESCRIPTION"]))
-        self.assertIn("読売ジャイアンツ　（先発：井上 温大）\n中日ドラゴンズ　（先発：島田 舜也）", str(output["DESCRIPTION"]))
+        self.assertEqual(str(output["SUMMARY"]), "vs 中日ドラゴンズ 1回戦")
+        self.assertEqual(str(output["DESCRIPTION"]), "【ホーム主催試合】\n試合結果：G4 - D3 勝利\n\n【当日のイベント】\n・イベント")
         self.assertNotIn("（HOME）", str(output["DESCRIPTION"]))
         self.assertNotIn("（VISIT）", str(output["DESCRIPTION"]))
         self.assertNotIn("X-GIANTS-CALENDAR-HOME-STARTER", output)
@@ -100,8 +99,7 @@ class GiantsOfficialTests(unittest.TestCase):
                 games, _ = giants_official.merge_games({uid: game}, [day], generate_calendar.matchup_key)
                 output = generate_calendar.build_calendar(list(games.values()), 2027, {}).walk("VEVENT")[0]
                 description = str(output["DESCRIPTION"])
-                self.assertIn("試合結果：DB5 - G2 敗北\n横浜DeNAベイスターズ\n読売ジャイアンツ", description)
-                self.assertEqual("（先発：井上 温大）" in description, bool(starter))
+                self.assertEqual(description, "【ビジター試合】\n試合結果：G2 - DB5 敗北")
                 self.assertNotIn("（HOME）", description)
                 self.assertNotIn("（VISIT）", description)
         detail["away_starter"] = 123

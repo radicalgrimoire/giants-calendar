@@ -9,8 +9,10 @@ from icalendar import Calendar, Event
 
 import generate_calendar
 import save_snapshot
+from count_games_by_opponent import count_games
 from generate_calendar import JST, select_games
 from import_npb_schedule import build_event, merge_npb_events
+from weekend_away_games import select_games as select_away_games
 
 
 def google_event(
@@ -156,7 +158,8 @@ class CalendarSelectionTests(unittest.TestCase):
         game = google_event(summary="Chunichi (3) @ Yomiuri (5)")
         game.add("X-GIANTS-CALENDAR-GAME-TYPE", "preseason")
         output = generate_calendar.build_calendar([game], 2027, {}).walk("VEVENT")[0]
-        self.assertEqual(str(output["SUMMARY"]), "読売ジャイアンツ vs 中日ドラゴンズ 1回戦 （5 - 3）")
+        self.assertEqual(str(output["SUMMARY"]), "vs 中日ドラゴンズ 1回戦")
+        self.assertEqual(str(output["DESCRIPTION"]), "【ホーム主催試合】\n試合結果：G5 - D3 勝利")
 
     def test_preseason_does_not_count_as_interleague_or_regular_season(self):
         games = []
@@ -170,10 +173,10 @@ class CalendarSelectionTests(unittest.TestCase):
             games.append(game)
         titles = [str(event["SUMMARY"]) for event in generate_calendar.build_calendar(games, 2027, {}).walk("VEVENT")]
         self.assertEqual(titles, [
-            "読売ジャイアンツ vs 千葉ロッテマリーンズ 【オープン戦】",
-            "読売ジャイアンツ vs 阪神タイガース 【オープン戦】",
-            "読売ジャイアンツ vs 阪神タイガース 1回戦",
-            "読売ジャイアンツ vs 千葉ロッテマリーンズ 【交流戦】 1回戦",
+            "【オープン戦】vs 千葉ロッテマリーンズ",
+            "【オープン戦】vs 阪神タイガース",
+            "vs 阪神タイガース 1回戦",
+            "【交流戦】vs 千葉ロッテマリーンズ 1回戦",
         ])
 
     def test_scored_preseason_does_not_affect_season_end_or_cs(self):
@@ -198,12 +201,58 @@ class CalendarSelectionTests(unittest.TestCase):
         titles = [str(event["SUMMARY"]) for event in generate_calendar.build_calendar(games, 2027, {}).walk("VEVENT")]
         self.assertIn("【オープン戦】", titles[0])
         self.assertIn("阪神タイガース 1回戦", titles[1])
-        self.assertEqual(titles[-1], "【CS】読売ジャイアンツ vs 阪神タイガース 第1戦")
+        self.assertEqual(titles[-1], "【CS】vs 阪神タイガース 第1戦")
 
     def test_opening_day_is_regular_season_in_japan_time(self):
         game = build_event({"date": "2027-03-26", "home": "Yomiuri", "away": "Chunichi", "start_at": "00:30"})
         output = generate_calendar.build_calendar([game], 2027, {}).walk("VEVENT")[0]
-        self.assertEqual(str(output["SUMMARY"]), "読売ジャイアンツ vs 中日ドラゴンズ 1回戦")
+        self.assertEqual(str(output["SUMMARY"]), "vs 中日ドラゴンズ 1回戦")
+
+    def test_new_format_away_score_and_unplayed_game(self):
+        away = google_event(summary="Yomiuri (2) @ DeNA (5)")
+        away.add("DESCRIPTION", "既存の詳細")
+        home = google_event("home")
+        output = generate_calendar.build_calendar([away, home], 2027, {}).walk("VEVENT")
+        self.assertEqual(str(output[0]["SUMMARY"]), "vs 横浜DeNAベイスターズ 1回戦")
+        self.assertEqual(str(output[0]["DESCRIPTION"]), "【ビジター試合】\n試合結果：G2 - DB5 敗北\n\n既存の詳細")
+        self.assertEqual(str(output[1]["DESCRIPTION"]), "【ホーム主催試合】")
+
+    def test_new_format_draw_and_away_win(self):
+        for summary, result in (
+            ("Chunichi (0) @ Yomiuri (0)", "【ホーム主催試合】\n試合結果：G0 - D0 引き分け"),
+            ("Yomiuri (3) @ Chunichi (1)", "【ビジター試合】\n試合結果：G3 - D1 勝利"),
+        ):
+            with self.subTest(summary=summary):
+                output = generate_calendar.build_calendar([google_event(summary=summary)], 2027, {}).walk("VEVENT")[0]
+                self.assertEqual(str(output["DESCRIPTION"]), result)
+                self.assertEqual(str(output["SUMMARY"]), "vs 中日ドラゴンズ 1回戦")
+
+    def test_legacy_year_keeps_title_result_and_starters(self):
+        game = build_event({
+            "date": "2026-04-03", "home": "Yomiuri", "away": "Chunichi",
+            "home_score": 0, "away_score": 0,
+        })
+        game.add("X-GIANTS-CALENDAR-HOME-STARTER", "投手")
+        output = generate_calendar.build_calendar([game], 2026, {}).walk("VEVENT")[0]
+        self.assertEqual(str(output["SUMMARY"]), "読売ジャイアンツ vs 中日ドラゴンズ 1回戦 （0 - 0）")
+        self.assertEqual(str(output["DESCRIPTION"]), "試合結果：G0 - D0 引き分け\n読売ジャイアンツ　（先発：投手）\n中日ドラゴンズ")
+
+    def test_aggregation_supports_new_and_legacy_matchups(self):
+        home = build_event({"date": "2027-03-26", "home": "Yomiuri", "away": "Chunichi"})
+        away = build_event({"date": "2027-03-27", "home": "DeNA", "away": "Yomiuri"})
+        away.add("LOCATION", "横浜スタジアム, 神奈川県横浜市")
+        calendar = generate_calendar.build_calendar([home, away], 2027, {})
+        legacy = google_event("legacy", summary="阪神タイガース vs 読売ジャイアンツ 1回戦")
+        legacy.add("LOCATION", "埼玉県")
+        calendar.add_component(legacy)
+        counts = count_games(Calendar.from_ical(calendar.to_ical()), set())
+        self.assertEqual(counts["中日ドラゴンズ"]["weekday"], 1)
+        self.assertEqual(counts["横浜DeNAベイスターズ"]["weekend"], 1)
+        self.assertEqual(counts["阪神タイガース"]["weekday"], 1)
+        self.assertEqual(select_away_games(calendar), [
+            (date(2027, 3, 26), "阪神タイガース"),
+            (date(2027, 3, 27), "横浜DeNAベイスターズ"),
+        ])
 
     def test_missing_or_invalid_opening_day_fails_for_games(self):
         game = google_event()

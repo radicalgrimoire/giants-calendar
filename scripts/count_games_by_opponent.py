@@ -10,7 +10,7 @@ from urllib.request import urlopen
 from icalendar import Calendar
 
 from japanese_holidays import is_weekend_or_holiday, load_holidays
-from weekend_away_games import CALENDAR_URL, GIANTS, JST, MATCHUP
+from weekend_away_games import CALENDAR_URL, JST, parse_matchup
 
 YEAR = 2027
 
@@ -31,11 +31,11 @@ def count_games(calendar: Calendar, holidays: set[date]) -> dict[str, Counter[st
             continue
 
         summary = str(event.get("SUMMARY", ""))
-        match = MATCHUP.match(summary)
-        if not match or (match.group(1) == GIANTS) == (match.group(2) == GIANTS):
+        matchup = parse_matchup(event)
+        if matchup is None:
             print(f"警告: 対戦相手を判定できません: {game_date} {summary}", file=sys.stderr)
             continue
-        opponent = match.group(2) if match.group(1) == GIANTS else match.group(1)
+        opponent, _ = matchup
         category = "weekend" if is_weekend_or_holiday(game_date, holidays) else "weekday"
         counts.setdefault(opponent, Counter())[category] += 1
     return counts

@@ -359,42 +359,62 @@ def update_summary(
     start = event_start(event)
     home_name = TEAM_NAMES.get(home, home)
     away_name = TEAM_NAMES.get(away, away)
+    giants = TEAM_NAMES["Yomiuri"]
+    new_format = start.astimezone(JST).year >= 2027 and (home_name == giants) != (away_name == giants)
+    opponent = away_name if home_name == giants else home_name
     if is_preseason:
-        title = f"{home_name} vs {away_name} 【オープン戦】"
+        title = f"【オープン戦】vs {opponent}" if new_format else f"{home_name} vs {away_name} 【オープン戦】"
     else:
         matchup = tuple(sorted((away_name, home_name)))
         counter_key = (start.astimezone(JST).year, matchup)
         counters[counter_key] = counters.get(counter_key, 0) + 1
         game_number = counters[counter_key]
         if is_cs:
-            title = f"【CS】{home_name} vs {away_name} 第{game_number}戦"
+            title = f"【CS】vs {opponent} 第{game_number}戦" if new_format else f"【CS】{home_name} vs {away_name} 第{game_number}戦"
         else:
-            subtitle = " 【交流戦】" if {home_name, away_name} & PACIFIC_LEAGUE_TEAMS else ""
-            title = f"{home_name} vs {away_name}{subtitle} {game_number}回戦"
+            interleague = bool({home_name, away_name} & PACIFIC_LEAGUE_TEAMS)
+            if new_format:
+                title = f"{'【交流戦】' if interleague else ''}vs {opponent} {game_number}回戦"
+            else:
+                subtitle = " 【交流戦】" if interleague else ""
+                title = f"{home_name} vs {away_name}{subtitle} {game_number}回戦"
 
     away_score = extract_score(raw_away)
     home_score = extract_score(raw_home)
+    description = str(event.get("DESCRIPTION", "")).strip()
+    if new_format:
+        description = "\n\n".join(filter(None, (
+            "【ホーム主催試合】" if home_name == giants else "【ビジター試合】",
+            description,
+        )))
     if away_score is not None and home_score is not None:
-        title += f" （{home_score} - {away_score}）"
-        description = str(event.get("DESCRIPTION", "")).strip()
         home_abbreviation = TEAM_ABBREVIATIONS.get(home_name, home_name)
         away_abbreviation = TEAM_ABBREVIATIONS.get(away_name, away_name)
-        giants_score = home_score if home_name == "読売ジャイアンツ" else away_score
-        opponent_score = away_score if home_name == "読売ジャイアンツ" else home_score
+        giants_score = home_score if home_name == giants else away_score
+        opponent_score = away_score if home_name == giants else home_score
         if giants_score > opponent_score:
             result_status = "勝利"
         elif giants_score < opponent_score:
             result_status = "敗北"
         else:
             result_status = "引き分け"
-        result = "\n".join(
-            [
+        if new_format:
+            opponent_abbreviation = away_abbreviation if home_name == giants else home_abbreviation
+            result = f"試合結果：G{giants_score} - {opponent_abbreviation}{opponent_score} {result_status}"
+            heading, _, remainder = description.partition("\n\n")
+            description = "\n".join((heading, result))
+            if remainder:
+                description += f"\n\n{remainder}"
+        else:
+            title += f" （{home_score} - {away_score}）"
+            result = "\n".join([
                 f"試合結果：{home_abbreviation}{home_score} - {away_abbreviation}{away_score} {result_status}",
                 f"{home_name}" + (f"　（先発：{home_starter}）" if home_starter else ""),
                 f"{away_name}" + (f"　（先発：{away_starter}）" if away_starter else ""),
-            ]
-        )
-        event["DESCRIPTION"] = f"{description}\n\n{result}".strip()
+            ])
+            description = f"{description}\n\n{result}".strip()
+    if description:
+        event["DESCRIPTION"] = description
     event["SUMMARY"] = title
 
 
